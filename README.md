@@ -82,3 +82,15 @@ mvn verify
 ```
 
 The jar is written to `target/`. To release, push a tag such as `v0.1.0`.
+
+## New Blood releases
+
+Every Monday, a workflow tests the plugin with the latest Blood release. It opens an issue when a lint rule was added,
+removed or changed, or when the plugin can't read that release's reports. To bring the plugin up to date, change
+`rules.json` and release a new version.
+
+To run the same check by hand, with that release's `compiler/lint/types.blood` from the Blood repository:
+
+```sh
+python3 scripts/check_blood_release.py path/to/blood path/to/types.blood && mvn verify
+```
