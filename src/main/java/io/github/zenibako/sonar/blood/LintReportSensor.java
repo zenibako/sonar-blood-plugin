@@ -48,7 +48,7 @@ public final class LintReportSensor implements Sensor {
         }
       }
       LOG.info(
-          "{}: {} findings, {} raised as issues (the rest are for rules that are off or files not analyzed)",
+          "{}: {} findings, {} raised as issues (the rest are for rules that are off, advice from unknown rules, or files not analyzed)",
           name, findings.size(), raised);
     }
   }
@@ -79,7 +79,8 @@ public final class LintReportSensor implements Sensor {
       return false;
     }
     if (!knownRules.contains(finding.rule())) {
-      return raiseUnknown(context, file, line, finding);
+      // No profile can turn an unknown rule off, so its advice must not reach the quality gate.
+      return !finding.advice() && raiseUnknown(context, file, line, finding);
     }
     if (context.activeRules().find(BloodRules.key(finding.rule())) == null) {
       return false;

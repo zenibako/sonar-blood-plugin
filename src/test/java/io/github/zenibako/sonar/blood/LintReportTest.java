@@ -15,7 +15,7 @@ class LintReportTest {
   void readsAFindingWithoutAPlaceOrASuggestion() {
     List<Finding> findings = LintReport.parse("""
         {"findings": [{"rule": "unused_local", "message": "m", "def_name": "a.b", "span": null, "suggestion": null}]}""");
-    assertThat(findings).containsExactly(new Finding("unused_local", "m", null, 0, "a.b"));
+    assertThat(findings).containsExactly(new Finding("unused_local", "m", null, 0, "a.b", false));
   }
 
   @Test
@@ -25,8 +25,8 @@ class LintReportTest {
           "[load] rejected old_syntax: write `let` (a.blood) at dir/a.blood:5:9\\n --> dir/a.blood:5:9\\n  |\\n5 | x",
           "[lower] unsupported construct: callee_facts"]}""");
     assertThat(findings).containsExactly(
-        new Finding("compile_error", "[load] rejected old_syntax: write `let` (a.blood)", "dir/a.blood", 5, null),
-        new Finding("compile_error", "[lower] unsupported construct: callee_facts", null, 0, null));
+        new Finding("compile_error", "[load] rejected old_syntax: write `let` (a.blood)", "dir/a.blood", 5, null, false),
+        new Finding("compile_error", "[lower] unsupported construct: callee_facts", null, 0, null, false));
   }
 
   @ParameterizedTest

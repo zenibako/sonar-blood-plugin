@@ -105,11 +105,12 @@ class SensorsTest {
   }
 
   @Test
-  void keepsFindingsOfRulesItDoesNotKnow() throws IOException {
+  void keepsWarningsButNotAdviceOfRulesItDoesNotKnow() throws IOException {
     addFile("clean/pkg/main.blood");
     scan(write("""
         {"findings": [
           {"rule": "from_the_future", "message": "m", "span": {"file": "clean/pkg/main.blood", "line": 7}},
+          {"rule": "future_advice", "severity": "advice", "message": "m", "span": {"file": "clean/pkg/main.blood", "line": 7}},
           {"rule": "from_the_future", "message": "m", "span": null}]}"""));
     assertThat(context.allIssues()).isEmpty();
     assertThat(context.allExternalIssues()).singleElement()

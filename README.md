@@ -64,7 +64,8 @@ There are two built-in quality profiles:
   makes `blood lint` fail.
 - **Blood way with advice** adds the rules that Blood calls advice.
 
-A finding from a rule that is newer than the plugin still shows, as an external issue.
+A warning from a rule that is newer than the plugin still shows, as an external issue. Advice from such a rule does not,
+because no quality profile could turn it off.
 
 ## Limits
 

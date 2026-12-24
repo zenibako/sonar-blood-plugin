@@ -17,9 +17,10 @@ final class LintReport {
 
   /**
    * A finding. {@code file} is null, and {@code line} is 0, when Blood gave no place for it. It may
-   * still name the {@code definition}, which is otherwise null.
+   * still name the {@code definition}, which is otherwise null. {@code advice} is what does not fail
+   * {@code blood lint}.
    */
-  record Finding(String rule, String message, String file, int line, String definition) {}
+  record Finding(String rule, String message, String file, int line, String definition, boolean advice) {}
 
   /** The report holds no result to import. */
   static final class UnusableReportException extends RuntimeException {
@@ -73,12 +74,14 @@ final class LintReport {
     if (suggestion != null) {
       message += " (" + suggestion + ")";
     }
+    boolean advice = "advice".equals(string(item, "severity"));
     JsonElement span = item.get("span");
     if (span == null || !span.isJsonObject()) {
-      return new Finding(string(item, "rule"), message, null, 0, string(item, "def_name"));
+      return new Finding(string(item, "rule"), message, null, 0, string(item, "def_name"), advice);
     }
     JsonObject place = span.getAsJsonObject();
-    return new Finding(string(item, "rule"), message, string(place, "file"), place.get("line").getAsInt(), null);
+    return new Finding(
+        string(item, "rule"), message, string(place, "file"), place.get("line").getAsInt(), null, advice);
   }
 
   private static void addDeadCode(JsonObject report, List<Finding> findings) {
@@ -93,7 +96,8 @@ final class LintReport {
           "nothing reaches `" + string(definition, "name") + "`",
           string(definition, "file"),
           definition.get("line").getAsInt(),
-          null));
+          null,
+          false));
     }
   }
 
@@ -105,14 +109,14 @@ final class LintReport {
     String message = rendered.lines().findFirst().orElse("").strip();
     Matcher place = PLACE.matcher(rendered);
     if (!place.find()) {
-      return new Finding(RuleInfo.COMPILE_ERROR, message, null, 0, null);
+      return new Finding(RuleInfo.COMPILE_ERROR, message, null, 0, null, false);
     }
     String file = place.group(1);
     int at = message.lastIndexOf(" at " + file + ":");
     if (at > 0) {
       message = message.substring(0, at);
     }
-    return new Finding(RuleInfo.COMPILE_ERROR, message, file, Integer.parseInt(place.group(2)), null);
+    return new Finding(RuleInfo.COMPILE_ERROR, message, file, Integer.parseInt(place.group(2)), null, false);
   }
 
   private static String string(JsonObject object, String key) {
