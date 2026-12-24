@@ -1,0 +1,27 @@
+{
+  "route": "query-v2",
+  "stage": "check",
+  "packages": [
+    "demo"
+  ],
+  "bindings": "b8ff49f66aadc317ef48a6de204e27d5c56bae55d831c9d19ec234e4760df012",
+  "peak_rss_bytes": 101310464,
+  "cold": false,
+  "ok": false,
+  "head": "db3cd1396fd5055c08bf6eba9a1f78c328d5c1a358adec9477fd67a26f8a398a",
+  "generation": 0,
+  "evaluated": "493bc398118592534f86854e8c90c3d9e86c231490c6ebcd9844a1eefda4b501",
+  "roots": "7ae9c2af8dd8a7850b24a465003f2db35dab6f80bc0a1e93fafdf68c0383ef5f",
+  "diagnostics": [
+    "[check] rejected type_mismatch: expected `u64`, found `str` (demo.never_called) at main.blood:12:40 (expr 0)\n  --> main.blood:12:40\n   |\n12 | priv fn never_called(a: u64) -> bool { a == \"x\" }"
+  ],
+  "causes": "8896a8e5984ba1800a6797196a76d639f6b59e97180707397c461315cc7c9ebb",
+  "answers": "27670616fdcce9eed84d14d0499569dd4cd52d7b8df7d13c7ece2bbb78da0d5d",
+  "defs": 4,
+  "records": 0,
+  "rechecked": 4,
+  "producers": 12,
+  "pages": 0,
+  "rebuilds": 1,
+  "seal_hit": false
+}

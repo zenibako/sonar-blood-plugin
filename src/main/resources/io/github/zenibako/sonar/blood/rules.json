@@ -1,0 +1,498 @@
+[
+  {
+    "key": "compile_error",
+    "name": "Blood code should compile",
+    "type": "BUG",
+    "severity": "error",
+    "description": "The Blood compiler refused this code. The issue message carries the compiler's own error code.",
+    "fix": "Fix the error reported by <code>blood check</code>."
+  },
+  {
+    "key": "dead_code",
+    "name": "Definitions that nothing reaches should be removed",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "No entry point, test or trait implementation reaches this definition. Reported only when the lint report was made with <code>blood lint --dead</code>.",
+    "fix": "Call the definition, or delete it."
+  },
+  {
+    "key": "unused_local",
+    "name": "Local bindings should be read",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A local binding is never read.",
+    "fix": "Remove the binding, or prefix its name with <code>_</code> if it is discarded on purpose."
+  },
+  {
+    "key": "unused_closure_param",
+    "name": "Closure parameters should be read",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A closure parameter is never read.",
+    "fix": "Remove the parameter, or write it as <code>_</code>."
+  },
+  {
+    "key": "empty_catch_swallow",
+    "name": "Catch arms should not silently swallow failures",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "A <code>catch</code> arm hides a failure by returning an empty or default value.",
+    "fix": "Propagate with <code>?</code>, fail again, or handle the failure explicitly."
+  },
+  {
+    "key": "silent_catch",
+    "name": "Catch-all arms should not drop the failure",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "A catch-all arm neither fails again, nor reports the failure, nor returns an error value.",
+    "fix": "Name the failures this arm expects, and let the rest propagate."
+  },
+  {
+    "key": "silent_try_discard",
+    "name": "Discarded try results should not hide failures",
+    "type": "BUG",
+    "severity": "advice",
+    "description": "The result of a <code>try</code> is discarded, which swallows any failure.",
+    "fix": "Propagate with <code>?</code>, handle the expected failures in <code>catch</code>, or log the error."
+  },
+  {
+    "key": "todo_left_in_prod",
+    "name": "@todo should not be left in production code",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A definition outside tests is still marked <code>@todo</code>.",
+    "fix": "Finish the implementation and remove <code>@todo</code>."
+  },
+  {
+    "key": "assertless_test",
+    "name": "Tests should check something",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A test has no <code>assert</code>, <code>fail</code>, <code>?</code> or check call, so it passes whatever the code does.",
+    "fix": "Assert the result the test is about."
+  },
+  {
+    "key": "conditional_assert",
+    "name": "Test checks should always run",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "Every check in the test sits in a branch that some run skips, so the test can pass without checking anything.",
+    "fix": "Assert which branch runs, or fail in the other branches."
+  },
+  {
+    "key": "sleep_in_test",
+    "name": "Tests should not really sleep",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A test that sleeps is slow, and whatever it waits for can still be late.",
+    "fix": "Use a fixed or test clock, or wait on the event itself."
+  },
+  {
+    "key": "unwired_export",
+    "name": "Public code should be reached by production code",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A public definition is tested, but no production code reaches it.",
+    "fix": "Call it from the path it was built for, or delete it and its tests."
+  },
+  {
+    "key": "is_and_fallthrough",
+    "name": "Pattern guards should handle a failed condition",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "An <code>is ... &amp;&amp; ...</code> guard with no <code>else</code> falls through when the pattern matches and the condition does not.",
+    "fix": "Give the <code>if</code> an <code>else</code>, or nest the two checks."
+  },
+  {
+    "key": "duplicate_match_arm",
+    "name": "Match arms should not repeat a pattern",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "A <code>match</code> arm repeats an earlier pattern. The earlier arm always wins.",
+    "fix": "Delete the arm, narrow its pattern, or give it a guard."
+  },
+  {
+    "key": "wildcard_enum_match",
+    "name": "Matches on closed enums should name every variant",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A <code>_</code> arm silently handles variants that are added later.",
+    "fix": "Name the remaining variants, grouping shared cases with <code>|</code>."
+  },
+  {
+    "key": "unsafe_text_push_byte",
+    "name": "Bytes pushed as text should be proven ASCII",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "<code>std.text.push_byte</code> traps when the byte is 128 or more.",
+    "fix": "Prove that the byte is below 128, or append it as a character."
+  },
+  {
+    "key": "unchecked_hash_mul",
+    "name": "Hash multiplications should state how they overflow",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "A checked multiplication by a mixing constant traps with <code>integer_overflow</code>.",
+    "fix": "Annotate the function with <code>@overflow(wrap)</code>, or use <code>.wrapping_mul(...)</code>."
+  },
+  {
+    "key": "blocking_sleep_in_task",
+    "name": "Concurrent tasks should not block their worker thread",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "<code>std.time.sleep</code> blocks the worker thread and ignores cancellation inside a task.",
+    "fix": "Use <code>std.tasks.sleep</code>."
+  },
+  {
+    "key": "irrefutable_let_assert",
+    "name": "let assert should be able to fail",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "The pattern of this <code>let assert</code> always matches.",
+    "fix": "Use a plain <code>let</code>."
+  },
+  {
+    "key": "bare_interp_access",
+    "name": "String interpolation should bracket member access",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "A bare interpolation is followed by text that looks like a member access.",
+    "fix": "Write the whole expression as <code>${...}</code>."
+  },
+  {
+    "key": "unused_pure_result",
+    "name": "Results of pure calls should be used",
+    "type": "BUG",
+    "severity": "advice",
+    "description": "The result of a call without side effects is discarded, so the call does nothing.",
+    "fix": "Use the result, or remove the call."
+  },
+  {
+    "key": "redundant_self_copy",
+    "name": "Values that copy on their own should not be copied by hand",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "The value already copies on every use.",
+    "fix": "Remove the copy."
+  },
+  {
+    "key": "clone_in_loop",
+    "name": "Values should not be cloned on every loop iteration",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "The copy allocates on every iteration.",
+    "fix": "Copy once outside the loop and read a view inside it."
+  },
+  {
+    "key": "needless_clone",
+    "name": "Values should not be cloned without need",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "The value is copied where it could move or be borrowed.",
+    "fix": "Remove the copy."
+  },
+  {
+    "key": "feature_other",
+    "name": "Refused constructs should be named",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "<code>Feature.Other</code> hides which construct was refused.",
+    "fix": "Name the feature."
+  },
+  {
+    "key": "ambient_libc",
+    "name": "Code should use std.sys services instead of Libc",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "The code needs <code>std.os.Libc</code> where a <code>std.sys</code> service fits.",
+    "fix": "Call the <code>std.sys</code> service."
+  },
+  {
+    "key": "lex_stutter_error",
+    "name": "Error names should not repeat their namespace",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A public error type repeats its namespace in its name.",
+    "fix": "Rename it to <code>Error</code>."
+  },
+  {
+    "key": "derive_output_concat",
+    "name": "Derived names should separate their segments",
+    "type": "CODE_SMELL",
+    "severity": "warning",
+    "description": "A <code>@deriver</code> output joins the type name and a suffix with no separator.",
+    "fix": "Separate the segments with <code>.</code>."
+  },
+  {
+    "key": "bool_param_flag",
+    "name": "Public functions should not take several bool parameters",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Several <code>bool</code> parameters are easy to swap at the call.",
+    "fix": "Group the flags into a struct or an enum."
+  },
+  {
+    "key": "shadowed_param",
+    "name": "Local bindings should not shadow parameters",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A local binding has the same name as a parameter.",
+    "fix": "Rename the local binding."
+  },
+  {
+    "key": "unmarked_copy",
+    "name": "Plain values should be declared Copy",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A type holds only values that copy, but is not declared <code>@derive(Copy)</code>.",
+    "fix": "Add <code>@derive(Copy)</code>."
+  },
+  {
+    "key": "dead_provide_arena",
+    "name": "Arena blocks should be needed",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Nothing in this <code>provide { Arena }</code> block uses the arena.",
+    "fix": "Unwrap the block."
+  },
+  {
+    "key": "checked_arith_in_wrap_helper",
+    "name": "Helpers of wrapping functions should state how they overflow",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "An <code>@overflow(wrap)</code> function calls an inline helper that uses checked arithmetic.",
+    "fix": "Mark the helper <code>@overflow(wrap)</code> or <code>@overflow(trap)</code>."
+  },
+  {
+    "key": "loop_transient_buffer",
+    "name": "Buffers should be reused across loop iterations",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A new buffer is allocated on every iteration.",
+    "fix": "Allocate it once before the loop and clear it in each iteration."
+  },
+  {
+    "key": "discarded_allocating_call",
+    "name": "Allocated results should be used",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A result is built on the heap and immediately dropped.",
+    "fix": "Use the result, or remove the call."
+  },
+  {
+    "key": "unused_needs",
+    "name": "Declared needs should be used",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The function lists a service in <code>needs</code> that it does not use.",
+    "fix": "Remove the service from <code>needs</code>."
+  },
+  {
+    "key": "unused_fails",
+    "name": "Declared failures should be possible",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The function lists a failure in <code>fails</code> that it cannot raise.",
+    "fix": "Remove the failure from <code>fails</code>."
+  },
+  {
+    "key": "large_copy_struct",
+    "name": "Large structs should not be Copy",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Every use of a large <code>@derive(Copy)</code> struct copies all of it.",
+    "fix": "Remove <code>Copy</code> so that the value moves."
+  },
+  {
+    "key": "redundant_overflow_wrap",
+    "name": "@overflow(wrap) should be needed",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The function has no arithmetic that wraps.",
+    "fix": "Remove <code>@overflow(wrap)</code>."
+  },
+  {
+    "key": "remove_front_in_loop",
+    "name": "Vectors should not be drained from the front in a loop",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "<code>Vec.remove(0)</code> shifts every remaining element each time.",
+    "fix": "Iterate by index, drain from the back, or use a ring buffer."
+  },
+  {
+    "key": "swappable_str_params",
+    "name": "Functions should not take many consecutive str parameters",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Adjacent <code>str</code> parameters are easy to swap at the call.",
+    "fix": "Group them into a struct, or give each its own type."
+  },
+  {
+    "key": "redundant_is_before_match",
+    "name": "A value should not be inspected twice",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "An <code>if x is ...</code> is directly followed by <code>match x</code>.",
+    "fix": "Bind the fields in the <code>if</code>, or match once."
+  },
+  {
+    "key": "banned_knob_name",
+    "name": "Public names should be spelled out",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A public name uses a discouraged abbreviation.",
+    "fix": "Use the full word from the message."
+  },
+  {
+    "key": "error_other_variant",
+    "name": "Public error enums should not have an Other variant",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A catch-all <code>Other</code> variant tells callers nothing.",
+    "fix": "Name each failure case."
+  },
+  {
+    "key": "multi_letter_generic",
+    "name": "Type parameters should be single letters",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A public definition uses a type parameter of several letters.",
+    "fix": "Use one uppercase letter, such as <code>T</code>."
+  },
+  {
+    "key": "endian_suffix_missing",
+    "name": "Byte-order functions should name their byte order",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A fixed-width byte function does not say which byte order it uses.",
+    "fix": "Add <code>_le</code>, <code>_be</code> or <code>_native</code>."
+  },
+  {
+    "key": "retired_std_alias",
+    "name": "Retired standard library names should not be used",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The function uses a retired name.",
+    "fix": "Use the replacement from the message."
+  },
+  {
+    "key": "clone_then_clear",
+    "name": "Values should be taken, not cloned and cleared",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Cloning a value just before clearing it copies its elements for nothing.",
+    "fix": "Use <code>std.mem.take</code>."
+  },
+  {
+    "key": "needless_get_cloned",
+    "name": "Map values should be viewed when they are only read",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "<code>get_cloned</code> clones a value that is only matched or borrowed.",
+    "fix": "Use <code>get_view</code>."
+  },
+  {
+    "key": "eager_front_compact",
+    "name": "Buffers should not be compacted on every read",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Shifting the rest of the buffer on every call is quadratic over many small reads.",
+    "fix": "Compact only past a threshold."
+  },
+  {
+    "key": "lex_stutter_type",
+    "name": "Type names should not repeat their namespace",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A public type repeats its namespace in its name.",
+    "fix": "Drop the repeated part."
+  },
+  {
+    "key": "lex_banned_suffix",
+    "name": "Function names should not use discouraged suffixes",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A public function ends with a discouraged suffix.",
+    "fix": "Use the name from the message."
+  },
+  {
+    "key": "lex_of_prefix",
+    "name": "Constructors should use from_, not of_",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A public function uses <code>of_</code>.",
+    "fix": "Use <code>from_</code>."
+  },
+  {
+    "key": "lex_make_constructor",
+    "name": "Constructors should use new, not make",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A public function uses <code>make</code>.",
+    "fix": "Use <code>new</code>."
+  },
+  {
+    "key": "reverse_pop_drain",
+    "name": "Buffers should not be reversed to be read in order",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The buffer is reversed only to pop its elements in order.",
+    "fix": "Iterate over it directly."
+  },
+  {
+    "key": "while_push_grow",
+    "name": "Growing loops should reserve first",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The loop grows a buffer one push at a time.",
+    "fix": "Reserve the space before the loop."
+  },
+  {
+    "key": "map_double_probe",
+    "name": "Maps should be looked up once",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "<code>contains</code> is followed by a second lookup of the same key.",
+    "fix": "Use a single <code>get_view</code> or <code>get_cloned</code>."
+  },
+  {
+    "key": "manual_for_else",
+    "name": "Search loops should use for ... else",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The loop sets a flag and breaks.",
+    "fix": "Use <code>for ... else</code>."
+  },
+  {
+    "key": "indexed_for_mut",
+    "name": "Loops that change elements should iterate over them",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The loop changes elements through an index.",
+    "fix": "Use <code>for elem in mut ...</code>."
+  },
+  {
+    "key": "ui_paired_open_end",
+    "name": "UI containers should use scoped calls",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A manual open and close pair can be one scoped call.",
+    "fix": "Use the scoped call from the message."
+  },
+  {
+    "key": "ui_hoisted_style",
+    "name": "Styles used once should be inline",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A style is bound to a name and used once, in the next statement.",
+    "fix": "Write the style where it is used."
+  },
+  {
+    "key": "ui_empty_button_box",
+    "name": "Button boxes should have a label",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A button with an empty label has no accessible text.",
+    "fix": "Give it a label, or use <code>on_click</code>."
+  }
+]

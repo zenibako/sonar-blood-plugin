@@ -1,0 +1,19 @@
+/// A small program with things for `blood lint` to find.
+namespace demo
+
+// Adds the numbers — nothing else.
+pub fn sum(xs: [u64]) -> u64 {
+    let total: u64 = 0
+    let unused: u64 = 3
+    for x in xs { total = total + x }
+    total
+}
+
+priv fn never_called(a: u64) -> bool { a == "x" }
+
+pub fn flags(a: bool, b: bool, c: bool) -> bool { a && b && c }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let _ = flags(true, false, true)
+    std.sys.Stdio.write_out("${sum([1, 2])}\n")?
+}
