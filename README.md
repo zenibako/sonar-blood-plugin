@@ -14,7 +14,7 @@ an unofficial project, not made by the Blood team or by Sonar.
 3. Restart SonarQube.
 
 It needs a SonarQube with plugin API 10.14 or later. It has been tested on Community Build 26.11, with reports from
-Blood 0.0.19 and 0.0.22.
+Blood 0.0.19, 0.0.22 and 0.0.25.
 
 ## Use
 

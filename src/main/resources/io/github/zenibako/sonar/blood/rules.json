@@ -494,5 +494,77 @@
     "severity": "advice",
     "description": "A button with an empty label has no accessible text.",
     "fix": "Give it a label, or use <code>on_click</code>."
+  },
+  {
+    "key": "diverging_binary_operand",
+    "name": "Binary operators should have operands that produce a value",
+    "type": "BUG",
+    "severity": "warning",
+    "description": "An operand never yields a value, so the operation never runs. A common cause is <code>a ?? return b * c</code>, because <code>*</code> binds tighter than <code>??</code>.",
+    "fix": "Put parentheses around the <code>??</code> expression, or remove the unreachable operation."
+  },
+  {
+    "key": "cache_key_sort_in_hash",
+    "name": "Hashing functions should keep the input order",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A hashing function sorts its input, which can erase an order that matters. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Keep the input order, or add a <code>// cache-key: order-independent: reason</code> comment."
+  },
+  {
+    "key": "cache_key_domain_literal",
+    "name": "Cache domain names should come from their owner files",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A cache domain is written as a literal outside the files that own cache keys, or without the <code>blood.</code> prefix. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Use an existing cache owner, and name new domains <code>blood.*</code>."
+  },
+  {
+    "key": "cache_key_duplicate_domain",
+    "name": "Cache domain names should be declared once",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "The same cache domain literal is used in more than one place. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Share one constant for the same format, or pick a distinct domain name."
+  },
+  {
+    "key": "cache_key_raw_blake3",
+    "name": "BLAKE3 should be called through the digest helpers",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "Raw BLAKE3 is used outside the files that own digests. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Use <code>blood_core.digest</code>, <code>blood.digest</code> or <code>blood.store_v2.envelope</code>."
+  },
+  {
+    "key": "cache_key_push_str_in_hash",
+    "name": "Hashed strings should carry their length",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A hashing function appends a string without its length, so adjacent fields can collide. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Pack the value with <code>bind.Pack.pack</code>."
+  },
+  {
+    "key": "cache_key_zero_hash_in_hash",
+    "name": "Hashing functions should not use a zero digest for absence",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A hashing function uses a zero digest to stand for a missing value. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Use an <code>Option</code> with an explicit presence tag."
+  },
+  {
+    "key": "cache_key_truncated_digest",
+    "name": "Cache keys should use the full digest",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "A digest may be cut below its full 256 bits. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Keep the full digest, which is 64 hex digits."
+  },
+  {
+    "key": "cache_key_silent_some_pack",
+    "name": "Absent values should be hashed too",
+    "type": "CODE_SMELL",
+    "severity": "advice",
+    "description": "An <code>if ... is .Some</code> packs or hashes a value, and nothing is written when the value is absent. Off unless <code>blood-lint.json</code> sets <code>cache_keys</code>; it is for the Blood compiler's own code.",
+    "fix": "Write a presence tag in both branches, or pack the <code>Option</code> itself."
   }
 ]
